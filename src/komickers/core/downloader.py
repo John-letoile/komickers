@@ -7,7 +7,7 @@ from typing import TextIO
 
 import httpx
 
-from komickers.core.extractor import extract_download_link
+from komickers.core.extractor import extract_download_link, deformatter
 from komickers.exceptions import DownloaderError, ExtractionError
 
 logger = logging.getLogger(__name__)
@@ -186,12 +186,12 @@ def extract_comics_from_file(
         print("\n-------------------------****-------------------------\n")
 
         for comic in pull_list:
-            logger.info("Trying to find '%s'", comic[0])
+            logger.info("Trying to find '%s'", comic[1])
             try:
                 comic_html_file = save_html_file(comic[0], comic[1], tmp_path, client)
                 logger.info("Found page. Extracting download link for '%s'", comic[0])
                 extracted_comic_link = extract_download_link(
-                    comic_html_file, comic[0], client
+                    comic_html_file, deformatter(comic[0]), client
                 )
                 logger.info("Successfully extracted download link for '%s'", comic[0])
                 hits.append(comic[0])

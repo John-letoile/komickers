@@ -36,7 +36,7 @@ def get_year(pull_list_name: str) -> str:
     return pull_list_name[:4]
 
 
-def formatter(year: str, line: str) -> str:
+def formatter(line: str, **kwargs) -> str:
     if "\u2013" in line:
         line = line.replace("\u2013", "-")
     no_space_line: str = line.replace(" ", "-")
@@ -44,7 +44,22 @@ def formatter(year: str, line: str) -> str:
         str.maketrans("", "", "".join(SPECIAL_CHARACTERS))
     )
     translated_line = re.sub(r"-{2,}", "-", translated_line.lower())
-    return f"/{translated_line.lower()}-{year}/"
+
+    if kwargs.get("year") is None:
+        return f"/{translated_line.lower()}/"
+    else:
+        return f"/{translated_line.lower()}-{kwargs.get('year')}/"
+
+
+def deformatter(line: str) -> str:
+    if "\u2013" in line:
+        line = line.replace("\u2013", "-")
+    no_space_line: str = line.replace(" ", "-")
+    translated_line = no_space_line.translate(
+        str.maketrans("", "", "".join(SPECIAL_CHARACTERS))
+    )
+    translated_line = re.sub(r"-{2,}", "-", translated_line.lower())
+    return f"/{translated_line.lower()}/"
 
 
 def extract_names(file_path: Path, tmp_path: Path) -> list[tuple[str, str]]:
@@ -92,7 +107,10 @@ def extract_names(file_path: Path, tmp_path: Path) -> list[tuple[str, str]]:
 
             if title:
                 pull_list.write(str(title) + "\n")
-                list_of_comics.append((str(title), formatter(year, str(title))))
+                print(formatter(str(title), year=year))
+                list_of_comics.append(
+                    (str(title) + " (" + year + ")", formatter(str(title), year=year))
+                )
 
     return list_of_comics
 
@@ -109,14 +127,21 @@ def extract_selection_from_pull_list(
 
 
 def extract_selection_list_from_file(
-    selection_path: Path, year
+    selection_path: Path, **kwargs
 ) -> list[tuple[str, str]]:
     with open(selection_path, "r", encoding="utf-8") as selection:
-        names: list[tuple[str, str]] = [
-            (line.rstrip(), formatter(year, line.rstrip()))
-            for line in selection
-            if line.strip()
-        ]
+        if kwargs.get("year"):
+            names: list[tuple[str, str]] = [
+                (line.rstrip(), formatter(line.rstrip(), year=kwargs.get("year")))
+                for line in selection
+                if line.strip()
+            ]
+        else:
+            names: list[tuple[str, str]] = [
+                (line.rstrip(), formatter(line.rstrip()))
+                for line in selection
+                if line.strip()
+            ]
 
     return names
 

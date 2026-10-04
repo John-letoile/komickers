@@ -105,13 +105,14 @@ def verify_credentials(creds: Credentials, expected_email: str) -> bool:
 def get_app_password(email_address: str) -> str:
     """Return the Gmail app password: from the system keyring if available,
     otherwise prompt per-session (nothing is persisted)."""
+    keyring_exists: bool = True
     try:
         import keyring
     except ImportError:
         logger.debug("keyring not installed — falling back to per-session prompt")
-        keyring = None
+        keyring_exists = False
 
-    if keyring is not None:
+    if keyring_exists:
         try:
             stored = keyring.get_password("komickers", email_address)
             if stored:

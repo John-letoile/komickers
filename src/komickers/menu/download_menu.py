@@ -16,6 +16,7 @@ def download_menu(config: Config, client: httpx.Client) -> None:
     print("\n==================== DOWNLOAD MENU ===================\n")
     print(
         "Please provide a text file containing the download links of the comics to be downloaded."
+        "(The format of the text file must be as such: Comic Name (on GetComics) #issue (release year)"
     )
     pull_list_path: Path = Path(input("\nthe path to the text file: "))
     if not pull_list_path.is_file():
@@ -23,7 +24,6 @@ def download_menu(config: Config, client: httpx.Client) -> None:
         print("\n======================================================\n")
         return
 
-    year: str = input("the year for this pull list: ")
     index_dir: Path = Path(input("the directory to save the index files to: "))
 
     try:
@@ -38,7 +38,7 @@ def download_menu(config: Config, client: httpx.Client) -> None:
     with open(pull_list_path, "r", encoding="utf-8") as f:
         names: list[str] = [line.rstrip() for line in f if line.strip()]
 
-    pull_list: list[tuple[str, str]] = [(name, formatter(year, name)) for name in names]
+    pull_list: list[tuple[str, str]] = [(name, formatter(name)) for name in names]
     inbox_path = resolve_dir(config.download.downloads_dir)
     method = config.download.download_manager
     inventory: Inventory = extract_comics_from_file(index_dir, pull_list, client)

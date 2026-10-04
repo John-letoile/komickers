@@ -1,5 +1,5 @@
-from pathlib import Path
 import re
+from pathlib import Path
 
 import httpx
 
@@ -60,7 +60,7 @@ def pull_list_menu(config: Config, client: httpx.Client) -> None:
             print(
                 "\n.===============================."
                 "\n||Please select a correct option||"
-                "\n^===============================^\n"
+                "\n^================================^\n"
             )
 
         except ImportError:
@@ -91,12 +91,13 @@ def pull_list_menu(config: Config, client: httpx.Client) -> None:
     for i, comic in enumerate(pull_list, start=1):
         print(f"{i})", comic[0])
 
+    # --- Select which comics to be downloaded --- #
     selection_flag: bool = False
     selection_pattern = re.compile(r"^\d+(?:,\s*\d+)*$")
     selection_input: str = ""
 
     while not selection_flag:
-        selection_input: str = input(
+        selection_input = input(
             "\nprovide the index of the comics to search for (0 for exit, all for all of them): "
         ).rstrip()
 
@@ -124,8 +125,11 @@ def pull_list_menu(config: Config, client: httpx.Client) -> None:
     )
 
     selection_names: list[tuple[str, str]] = extract_selection_list_from_file(
-        selection_path, get_year(pull_list_path.name)
+        selection_path
     )
+    # --- Select which comics to be downloaded --- #
+
+    print(selection_names[0][1])
 
     try:
         inventory: Inventory = extract_comics_from_file(
