@@ -13,7 +13,6 @@ from komickers.core.extractor import (
     extract_names,
     extract_selection_from_pull_list,
     extract_selection_list_from_file,
-    get_year,
 )
 from komickers.exceptions import (
     AuthenticationError,
@@ -128,9 +127,6 @@ def pull_list_menu(config: Config, client: httpx.Client) -> None:
         selection_path
     )
     # --- Select which comics to be downloaded --- #
-
-    print(selection_names[0][1])
-
     try:
         inventory: Inventory = extract_comics_from_file(
             pull_list_path, selection_names, client

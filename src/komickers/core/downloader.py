@@ -7,7 +7,7 @@ from typing import TextIO
 
 import httpx
 
-from komickers.core.extractor import extract_download_link, deformatter
+from komickers.core.extractor import deformatter, extract_download_link
 from komickers.exceptions import DownloaderError, ExtractionError
 
 logger = logging.getLogger(__name__)
