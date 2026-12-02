@@ -107,7 +107,6 @@ def extract_names(file_path: Path, tmp_path: Path) -> list[tuple[str, str]]:
 
             if title:
                 pull_list.write(str(title) + "\n")
-                print(formatter(str(title), year=year))
                 list_of_comics.append(
                     (str(title) + " (" + year + ")", formatter(str(title), year=year))
                 )
